@@ -106,10 +106,13 @@ function renderOrly(d){
   kc(`Las 6 tiendas · ${f.mes_l} a día ${f.dia}`,eur(k.mes6,0),`Cadena (sin Peral 18): ${eur(k.mesc,0)} · `+vs(k.mes_p1,k.mes_p2))+
   kc(`Las 6 tiendas · esta semana (desde el lunes ${f.lunes})`,eur(k.sem6,0),`Cadena (sin Peral 18): ${eur(k.semc,0)} · `+vs(k.sem_p1,k.sem_p2))+
   kc(`Las 6 tiendas · del 1 de enero al ${f.dia} de ${f.mes_l}`,eur(k.ytd6,0),`Cadena (sin Peral 18): ${eur(k.ytdc,0)} · `+vs(y1.pct,y2.pct)+(y2.sin.length?`*<br><span class="small muted">*Frente a ${y2.anio}, sin ${y2.sin.join(', ')} (sin datos de enero de ese año).</span>`:''))+`</div>`;
+ const B=d.bloques||{};
+ h+=B.pagos||'';
  // tabla
  const td=(x,b)=>`<td class="${cl(x)}" style="font-weight:${b?700:600}">${pc(x)}</td>`;
  h+=`<div class="card"><div class="row"><h2>Tiendas · mes y semana</h2><span class="s13 muted">Semana de lunes a sábado, comparada con la que empieza el ${f.sem_cmp[0]}/${f.anio-1} y el ${f.sem_cmp[1]}/${f.anio-2}</span></div><div class="scroll"><table><thead><tr><th></th><th colspan="4" style="text-align:center;background:#F4F5F7;color:#3A404B">Mes · del 1 al ${f.dia} de ${f.mes_l}</th><th colspan="3" class="wk wkb" style="text-align:center;color:#1F4F8A">Semana · desde el lunes ${f.lunes}</th></tr><tr><th>Tienda</th><th>Tickets mes</th><th>Ticket medio</th><th>Mes vs ${f.anio-1}</th><th>Mes vs ${f.anio-2}</th><th class="wk wkb">Semana ${f.anio}</th><th class="wk">vs ${f.anio-1}</th><th class="wk">vs ${f.anio-2}</th></tr></thead><tbody>`+
   d.tabla.map((x,i)=>{const b=i==d.tabla.length-1;return `<tr ${b?'style="background:#F7F8FA;font-weight:700"':''}><td>${x.t}${x.ref?' <span class="small muted">(ref. Tandem 2)</span>':''}</td><td>${x.tk??'—'}</td><td>${num(x.tm)}</td>${td(x.m1,b)}${td(x.m2,b)}<td class="wk wkb">${num(x.w)}</td>`+[x.w1,x.w2].map(v=>`<td class="wk ${cl(v)}" style="font-weight:600">${pc(v)}</td>`).join('')+`</tr>`}).join('')+`</tbody></table></div><span class="small muted">— en la semana: ese mismo día del año comparado casi no hubo ventas y el porcentaje no tiene sentido.</span></div>`;
+ h+=`<div class="avisos"><h2 style="font-size:16px;color:#7A4B00">Avisos</h2>${d.avisos.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`;
  // objetivos
  const MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
  const oc=v=>v==null?'<td style="text-align:center;color:#9AA1AC">—</td>':`<td style="text-align:center;font-weight:700;background:${v>=100?'#D6F1E3':'#FBE0E0'};color:${v>=100?'#067647':'#B42318'};border:2px solid #fff">${v} %</td>`;
@@ -126,7 +129,7 @@ function renderOrly(d){
  const ss=Object.keys(d.series);
  h+=`<div class="card"><h2>Ventas por serie · ${f.mes_l} hasta el día ${f.dia}</h2><span class="s13 muted">Según los correos de cierre</span><div class="grid-s">`+
   ss.map(s=>{const tot=Object.values(d.series[s]).reduce((a,b)=>a+b,0);return `<div class="box"><span style="font-size:15px;font-weight:700">${s}</span>`+Object.entries(d.series[s]).map(([n,v])=>`<div class="serie"><div class="row" style="font-size:14px"><span style="font-weight:600">Serie ${esc(n)}</span><b>${eur(v)}</b></div><div class="row small muted"><span>Día ${f.dia}: ${eur((d.series_dia[s]||{})[n]||0)}</span><span>${tot?Math.round(v/tot*100):0} % de la tienda</span></div></div>`).join('')+`</div>`}).join('')+`</div></div>`;
- h+=`<div class="avisos"><h2 style="font-size:16px;color:#7A4B00">Avisos</h2>${d.avisos.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`;
+ h+=['series_anio','sin2','solo2','t2farina','acum','mesames'].map(k=>B[k]||'').join('');
  return h;
 }
 function renderEnc(d){

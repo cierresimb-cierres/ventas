@@ -161,7 +161,8 @@ def main():
                 obj=[dict(t=s, **obj[s]) for s in S],
                 vend=vend_rows, vhist=dict(meses=meses_v, filas=vh_rows),
                 series={s: {k: r2(v) for k, v in sorted(series[s].items(), key=lambda x: -x[1])} for s in S if series[s]},
-                series_dia={s: (det(s) or {}).get('series', {}) for s in S}, con_desglose=con_desglose, avisos=av)
+                series_dia={s: (det(s) or {}).get('series', {}) for s in S}, con_desglose=con_desglose, avisos=av,
+                bloques=base.get('bloques_excel', {}))
     orly['tabla'].append(dict(t='Cadena (5 tiendas)', tk=sum(tk_mes(s) or 0 for s in CAD), tm=r2(cad['v'] / max(1, sum(tk_mes(s) or 0 for s in CAD))),
                               m1=pct(cad['v'], cad['p1']), m2=pct(cad['v'], cad['p2']), w=r2(wcad[0]), w1=pct(wcad[0], wcad[1]), w2=pct(wcad[0], wcad[2])))
     rel = lambda a, b: None if (a is None or not b) else round(a / b * 100)
