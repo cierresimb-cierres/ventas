@@ -1,1 +1,176 @@
-hola
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal de ventas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F7;font-family:Inter,system-ui,sans-serif;color:#1B1E24;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:22px}
+.card{background:#fff;border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:28px;font-weight:700}h2{margin:0;font-size:18px}h3{margin:0;font-size:15px}
+.eyebrow{font-size:13px;font-weight:600;color:#5B6270;letter-spacing:.04em}
+.muted{color:#5B6270}.small{font-size:12px}.s13{font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.up{color:#067647}.down{color:#B42318}
+button{font:inherit;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #C9CED6;background:#fff;min-height:44px;cursor:pointer}
+button.dark{background:#1B1E24;color:#fff;border:0}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:600;color:#5B6270;text-align:right;padding:8px;border-bottom:1px solid #DCDFE4;line-height:1.25}
+td{padding:8px;text-align:right;border-bottom:1px solid #ECEEF1;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+.scroll{overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.storecard{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center;padding:16px 18px;border:1px solid #DCDFE4;border-left:5px solid #378ADD;border-radius:10px}
+.storecard:nth-child(even){background:#F7F8FA}
+.bar{flex:1;background:#F4F5F7;border-radius:6px}
+.bar>div{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;font-size:13px;color:#3A404B;align-items:center;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.wk{background:#E6F0FB}.wkb{border-left:4px solid #378ADD}
+.avisos{background:#FFF7E6;border:1px solid #F2D49B;border-radius:12px;padding:18px 24px;display:flex;flex-direction:column;gap:8px}
+.avisos span{font-size:14px;color:#5C3A00}
+.pill{font-weight:700;font-size:15px;padding:8px 14px;border-radius:999px}
+.big{flex:1 1 260px;color:#fff;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.big b{font-size:44px;line-height:1.1}
+.login{max-width:380px;margin:12vh auto;background:#fff;border-radius:14px;padding:32px;display:flex;flex-direction:column;gap:14px}
+.login input[type=text],.login input[type=password]{font:inherit;font-size:16px;padding:12px;border:1px solid #C9CED6;border-radius:8px;width:100%}
+.err{color:#B42318;font-size:14px;min-height:20px}
+.serie{display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid #E3E6EA}
+.grid-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.box{background:#F7F8FA;border:1px solid #E3E6EA;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media (max-width:700px){.wrap{padding:16px 12px 40px}.storecard{grid-template-columns:1fr}.big b{font-size:36px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const SEP='.';
+function num(v,d=2){if(v==null)return'—';const n=Math.abs(v).toFixed(d).split('.');n[0]=n[0].replace(/\B(?=(\d{3})+(?!\d))/g,SEP);return (v<0?'−':'')+n[0]+(d?','+n[1]:'')}
+const eur=(v,d=2)=>v==null?'—':num(v,d)+' €';
+const pc=x=>x==null?'—':(x>=0?'+':'−')+Math.abs(x).toFixed(1).replace('.',',')+' %';
+const pc0=x=>x==null?'—':(x>=0?'+':'−')+Math.abs(Math.round(x))+' %';
+const cl=x=>x==null?'muted':(x>=0?'up':'down');
+const c26=r=>r==null?'#C9CED6':r<85?'#C62828':r<95?'#E57373':r<100?'#F0A0A0':r<105?'#8FD19E':'#1D9E75';
+const txt=c=>(c=='#C62828'||c=='#1D9E75'||c=='#378ADD')?'#fff':'#1B1E24';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+async function fileName(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ventas:'+u.trim().toLowerCase()));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,20)+'.json'}
+async function decrypt(env,pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:env.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},k,b64(env.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function entrar(u,p,rec){
+ const r=await fetch('data/'+await fileName(u)+'?t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw new Error('Usuario o clave incorrectos');
+ let d;try{d=await decrypt(await r.json(),p)}catch(e){throw new Error('Usuario o clave incorrectos')}
+ try{if(rec)localStorage.setItem('ventas_login',JSON.stringify({u,p}));}catch(e){}
+ render(d);
+}
+function salir(){try{localStorage.removeItem('ventas_login')}catch(e){}login()}
+function login(msg=''){
+ $('#app').innerHTML=`<form class="login" id="f"><span class="eyebrow">PORTAL DE VENTAS</span><h1>Entrar</h1>
+ <label class="s13">Usuario<input type="text" id="u" autocomplete="username" autocapitalize="none"></label>
+ <label class="s13">Clave<input type="password" id="p" autocomplete="current-password"></label>
+ <label class="s13" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="r" checked> Recordar en este equipo</label>
+ <div class="err" id="e">${esc(msg)}</div><button class="dark" type="submit">Entrar</button></form>`;
+ $('#f').onsubmit=async ev=>{ev.preventDefault();$('#e').textContent='Comprobando…';try{await entrar($('#u').value,$('#p').value,$('#r').checked)}catch(e){$('#e').textContent=e.message}};
+}
+function head(eyebrow,title,sub){return `<div class="row" style="align-items:center"><div style="display:flex;flex-direction:column;gap:4px"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><span class="s13 muted">${sub}</span></div><button onclick="salir()">Salir</button></div>`}
+const F=f=>`${f.dsem} ${f.dia} de ${f.mes_l}`;
+function bars(rows,mx,unit){return rows.map(([y,v,c,h,lab,bold])=>`<div style="display:flex;align-items:center;gap:10px"><span style="width:40px;flex:none;font-size:13px;${bold?'font-weight:700':'color:#3A404B'}">${y}</span><div class="bar" style="height:${h}px"><div style="width:${v==null?0:Math.max(2,v/mx*100).toFixed(1)}%;background:${c};color:${txt(c)};font-size:${bold?14:12}px;font-weight:${bold?700:600}">${lab}</div></div></div>`).join('')}
+
+function renderOrly(d){
+ const f=d.fecha,mx=Math.max(...d.tiles.map(t=>t.v),1);
+ let h=head('ACCESO TOTAL · ORLY',`Ventas del ${F(f)} de ${f.anio}`,`Actualizado ${f.generado}`);
+ h+=`<div class="card"><div class="row"><h2>Ventas del día · ${f.dsem} ${f.dia}/${f.mes}</h2><span class="s13">Total de las 6 tiendas: <b style="font-size:16px">${eur(d.total_dia)}</b> · ${d.tk_dia} tickets <span class="small muted">(sin Peral 18: ${eur(d.total_dia_sinperal)})</span> · <span class="up">verde</span>: el mes va por encima de ${f.anio-1} · <span class="down">rojo</span>: por debajo</span></div><div class="tiles">`+
+ d.tiles.map(t=>{const up=t.mes!=null&&t.mes>=0;return `<div class="tile" style="background:${up?'#E3F4EC':'#FBE4E4'};border:1px solid ${up?'#1D9E75':'#C62828'}"><span style="font-size:13px;font-weight:600;color:#3A404B">${t.t}</span><span style="font-size:20px;font-weight:700">${t.recibido?eur(t.v):'<span class="muted" style="font-size:15px">sin cierre</span>'}</span><div style="height:6px;background:rgba(0,0,0,.08);border-radius:3px"><div style="width:${(t.v/mx*100).toFixed(1)}%;height:100%;background:#0F766E;border-radius:3px"></div></div><span class="small muted">${t.tk==null?'—':t.tk+(t.tk==1?' ticket':' tickets')}</span><span class="small ${cl(t.mes)}" style="font-weight:700">Mes: ${pc(t.mes)} vs ${f.anio-1}${t.ref?' (ref.)':''}</span></div>`}).join('')+`</div></div>`;
+ // mes
+ const legend=`<div class="legend"><span><span class="sw" style="width:40px;background:linear-gradient(90deg,#C62828,#E57373,#F0A0A0,#8FD19E,#1D9E75)"></span>${f.anio} según vaya frente a ${f.anio-1}</span><span><span class="sw" style="background:#378ADD"></span>${f.anio-1}</span><span><span class="sw" style="background:#E8A33D"></span>${f.anio-2}</span></div>`;
+ const sc=(name,sub,x,cad)=>{const m=Math.max(x.v||0,x.p1||0,x.p2||0,1),r=x.p1?x.v/x.p1*100:null,p=x.p1?(x.v/x.p1-1)*100:null,c=c26(r);
+  return `<div class="storecard" ${cad?'style="background:#EEF4FB;border-left-color:#1B1E24"':''}><span style="font-weight:${cad?700:600};font-size:17px">${name}${sub?`<br><span class="small muted" style="font-weight:400">${sub}</span>`:''}<br><span class="s13 ${cl(p)}" style="font-weight:700">${pc(p)} vs ${f.anio-1}</span></span><div style="display:flex;flex-direction:column;gap:5px">${bars([[f.anio,x.v,c,28,eur(x.v),1],[f.anio-1,x.p1,'#378ADD',22,eur(x.p1)],[f.anio-2,x.p2,'#E8A33D',22,eur(x.p2)]],m)}</div></div>`};
+ h+=`<div class="card"><div class="row"><h2>Cómo va ${f.mes_l} hasta hoy (1–${f.dia}) · ${f.anio}, ${f.anio-1} y ${f.anio-2}</h2>${legend}</div><div style="display:flex;flex-direction:column;gap:14px">`+
+  d.mes.map(x=>sc(x.t,x.ref?`${f.anio-1} y ${f.anio-2}: Tandem 2`:'',x)).join('')+sc('Cadena comparable','(OCM 1, Polo Sur, Tandem 1, Tandem 2 y Farina; sin Peral 18)',d.cadena,1)+`</div><span class="small muted">En cada tienda, la barra más larga es su mejor año en estas fechas.</span></div>`;
+ // kpis
+ const k=d.kpi,y1=k.ytd_cmp[0],y2=k.ytd_cmp[1];
+ const kc=(t,v,sub)=>`<div class="card" style="gap:6px;padding:20px"><span class="s13 muted">${t}</span><span style="font-size:28px;font-weight:700">${v}</span><span class="s13">${sub}</span></div>`;
+ const vs=(a,b)=>`<b class="${cl(a)}">${pc(a)}</b> vs ${f.anio-1} · <b class="${cl(b)}">${pc(b)}</b> vs ${f.anio-2}`;
+ h+=`<div class="kpis">`+kc('Las 6 tiendas · ventas del día',eur(d.total_dia),`<span class="muted">${d.tk_dia} tickets · ticket medio ${d.tk_dia?eur(d.total_dia/d.tk_dia):'—'}</span>`)+
+  kc(`Las 6 tiendas · ${f.mes_l} a día ${f.dia}`,eur(k.mes6,0),`Cadena (sin Peral 18): ${eur(k.mesc,0)} · `+vs(k.mes_p1,k.mes_p2))+
+  kc(`Las 6 tiendas · esta semana (desde el lunes ${f.lunes})`,eur(k.sem6,0),`Cadena (sin Peral 18): ${eur(k.semc,0)} · `+vs(k.sem_p1,k.sem_p2))+
+  kc(`Las 6 tiendas · del 1 de enero al ${f.dia} de ${f.mes_l}`,eur(k.ytd6,0),`Cadena (sin Peral 18): ${eur(k.ytdc,0)} · `+vs(y1.pct,y2.pct)+(y2.sin.length?`*<br><span class="small muted">*Frente a ${y2.anio}, sin ${y2.sin.join(', ')} (sin datos de enero de ese año).</span>`:''))+`</div>`;
+ // tabla
+ const td=(x,b)=>`<td class="${cl(x)}" style="font-weight:${b?700:600}">${pc(x)}</td>`;
+ h+=`<div class="card"><div class="row"><h2>Tiendas · mes y semana</h2><span class="s13 muted">Semana de lunes a sábado, comparada con la que empieza el ${f.sem_cmp[0]}/${f.anio-1} y el ${f.sem_cmp[1]}/${f.anio-2}</span></div><div class="scroll"><table><thead><tr><th></th><th colspan="4" style="text-align:center;background:#F4F5F7;color:#3A404B">Mes · del 1 al ${f.dia} de ${f.mes_l}</th><th colspan="3" class="wk wkb" style="text-align:center;color:#1F4F8A">Semana · desde el lunes ${f.lunes}</th></tr><tr><th>Tienda</th><th>Tickets mes</th><th>Ticket medio</th><th>Mes vs ${f.anio-1}</th><th>Mes vs ${f.anio-2}</th><th class="wk wkb">Semana ${f.anio}</th><th class="wk">vs ${f.anio-1}</th><th class="wk">vs ${f.anio-2}</th></tr></thead><tbody>`+
+  d.tabla.map((x,i)=>{const b=i==d.tabla.length-1;return `<tr ${b?'style="background:#F7F8FA;font-weight:700"':''}><td>${x.t}${x.ref?' <span class="small muted">(ref. Tandem 2)</span>':''}</td><td>${x.tk??'—'}</td><td>${num(x.tm)}</td>${td(x.m1,b)}${td(x.m2,b)}<td class="wk wkb">${num(x.w)}</td>`+[x.w1,x.w2].map(v=>`<td class="wk ${cl(v)}" style="font-weight:600">${pc(v)}</td>`).join('')+`</tr>`}).join('')+`</tbody></table></div><span class="small muted">— en la semana: ese mismo día del año comparado casi no hubo ventas y el porcentaje no tiene sentido.</span></div>`;
+ // objetivos
+ const MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+ const oc=v=>v==null?'<td style="text-align:center;color:#9AA1AC">—</td>':`<td style="text-align:center;font-weight:700;background:${v>=100?'#D6F1E3':'#FBE0E0'};color:${v>=100?'#067647':'#B42318'};border:2px solid #fff">${v} %</td>`;
+ h+=`<div class="card"><div class="row"><h2>Objetivos · ${f.anio}</h2><span class="s13 muted">Objetivo = el mismo mes del mejor de los dos años anteriores</span></div><div class="scroll"><table><thead><tr><th>Tienda</th>${MS.slice(0,f.mes-1).map(m=>`<th style="text-align:center">${m}</th>`).join('')}<th style="text-align:center">${MS[f.mes-1]} (en curso)</th><th>Objetivo ${MS[f.mes-1]}</th><th>Ritmo hoy</th><th>Cumplidos</th></tr></thead><tbody>`+
+  d.obj.map(o=>`<tr><td style="font-weight:600">${o.t}</td>${o.hist.map(oc).join('')}<td style="text-align:center;background:#EEF1F5;border:2px solid #fff"><b class="${o.pct!=null&&o.ritmo!=null&&o.pct>=o.ritmo?'up':'down'}">${o.pct==null?'—':Math.round(o.pct)+' %'}</b></td><td>${eur(o.obj,0)} <span class="small muted">(${o.anio??''})</span></td><td>${o.ritmo==null?'—':Math.round(o.ritmo)+' %'}</td><td style="font-weight:700">${o.cumplidos} de ${o.meses}</td></tr>`).join('')+`</tbody></table></div><span class="small muted">El mes en curso va en verde si lleva más que lo que llevaba el mejor año a este mismo día (ritmo). Peral 18 se compara con Tandem 2 en los meses sin historia propia.</span></div>`;
+ // vendedoras
+ h+=`<div class="card"><h2>Vendedoras · ${f.mes_l} hasta el día ${f.dia}</h2><div class="scroll"><table><thead><tr><th>Vendedora</th><th>Tienda</th><th>Día ${f.dia}</th><th>Acumulado del mes</th><th>% de su tienda</th></tr></thead><tbody>`+
+  (d.vend.length?d.vend.map(v=>`<tr><td ${v.n=='Sin asignar'?'class="muted"':''}>${esc(v.n)}</td><td>${v.t}</td><td>${eur(v.dia)}</td><td style="font-weight:700">${eur(v.mes)}</td><td>${v.pct} %</td></tr>`).join(''):'<tr><td colspan="5" class="muted">Todavía no hay desglose por vendedora este mes.</td></tr>')+`</tbody></table></div>`;
+ const ML=m=>{const [y,mm]=m.split('-');return MS[+mm-1]+' '+y.slice(2)};
+ if(d.vhist.meses.length){h+=`<h3 style="margin-top:8px">Historial · ventas de cada vendedora por mes</h3><div class="scroll"><table><thead><tr><th>Vendedora</th><th>Tienda</th>${d.vhist.meses.map(m=>`<th>${ML(m)}${m=='2026-12'?'<br>(prueba)':''}</th>`).join('')}</tr></thead><tbody>`+
+  d.vhist.filas.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.t}</td>${d.vhist.meses.map(m=>`<td ${m=='2026-12'?'style="background:#F4F5F7;color:#5B6270"':''}>${eur(r.meses[m])}</td>`).join('')}</tr>`).join('')+`</tbody></table></div><span class="small muted">Diciembre de 2026 es mes de prueba. Desde enero de 2027 los datos son reales; cada mes se añade una columna y las vendedoras nuevas aparecen solas.</span>`}
+ h+=`</div>`;
+ // series
+ const ss=Object.keys(d.series);
+ h+=`<div class="card"><h2>Ventas por serie · ${f.mes_l} hasta el día ${f.dia}</h2><span class="s13 muted">Según los correos de cierre</span><div class="grid-s">`+
+  ss.map(s=>{const tot=Object.values(d.series[s]).reduce((a,b)=>a+b,0);return `<div class="box"><span style="font-size:15px;font-weight:700">${s}</span>`+Object.entries(d.series[s]).map(([n,v])=>`<div class="serie"><div class="row" style="font-size:14px"><span style="font-weight:600">Serie ${esc(n)}</span><b>${eur(v)}</b></div><div class="row small muted"><span>Día ${f.dia}: ${eur((d.series_dia[s]||{})[n]||0)}</span><span>${tot?Math.round(v/tot*100):0} % de la tienda</span></div></div>`).join('')+`</div>`}).join('')+`</div></div>`;
+ h+=`<div class="avisos"><h2 style="font-size:16px;color:#7A4B00">Avisos</h2>${d.avisos.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`;
+ return h;
+}
+function renderEnc(d){
+ const f=d.fecha;let h=head('ENCARGADA · TODAS LAS TIENDAS',`${f.mes_l[0].toUpperCase()+f.mes_l.slice(1)} a día ${f.dia} · comparativas`,`Sin importes: 100 % = lo mismo que el mismo periodo de ${f.anio-1} · actualizado ${f.generado}`);
+ const K=0.42;
+ h+=`<div class="card"><div class="row"><h2>Acumulado del 1 al ${f.dia} de ${f.mes_l} · ${f.anio-2}, ${f.anio-1} y ${f.anio}</h2><div class="legend"><span><span class="sw" style="width:40px;background:linear-gradient(90deg,#C62828,#E57373,#F0A0A0,#8FD19E,#1D9E75)"></span>${f.anio}: de rojo (por debajo de ${f.anio-1}) a verde (por encima)</span><span><span class="sw" style="background:#378ADD"></span>${f.anio-1}</span><span><span class="sw" style="background:#E8A33D"></span>${f.anio-2}</span></div></div><div style="display:flex;flex-direction:column;gap:14px">`+
+ d.mes.map(x=>{const m=Math.max(x.p26||0,100,x.p24||0);const r=(lab,v,c,hh,b)=>`<div style="display:flex;align-items:center;gap:10px"><div class="bar" style="height:${hh}px"><div style="width:${v==null?0:(v/m*95).toFixed(1)}%;background:${c}"></div></div><span style="width:96px;flex:none;text-align:right;font-size:13px;${b?'font-weight:700':'color:#3A404B'}">${lab} · ${v==null?'—':v+' %'}</span></div>`;
+  return `<div class="storecard"><span style="font-weight:600;font-size:17px">${x.t}${x.ref?`<br><span class="small muted" style="font-weight:400">(${f.anio-1} y ${f.anio-2}: Tandem 2)</span>`:''}</span><div style="display:flex;flex-direction:column;gap:5px">${r(f.anio,x.p26,c26(x.p26),24,1)}${r(f.anio-1,100,'#378ADD',18)}${r(f.anio-2,x.p24,'#E8A33D',18)}</div></div>`}).join('')+`</div></div>`;
+ h+=`<div class="card"><div class="row"><h2>Esta semana frente a la misma semana de ${f.anio-1} y ${f.anio-2}</h2><span class="s13 muted">Desde el lunes ${f.lunes} · comparada con la que empieza el ${f.sem_cmp[0]}/${f.anio-1} y el ${f.sem_cmp[1]}/${f.anio-2}</span></div><div class="tiles">`+
+  d.semana.map(x=>`<div class="tile" style="background:#F4F5F7"><b>${x.t}</b><span class="s13">vs ${f.anio-1} <b class="${cl(x.p1)}">${pc0(x.p1)}</b></span><span class="s13">vs ${f.anio-2} <b class="${cl(x.p2)}">${pc0(x.p2)}</b></span>${x.t=='Peral 18'?'<span class="small muted">(ref. Tandem 2)</span>':''}</div>`).join('')+`</div><span class="small muted">A principio de semana los porcentajes cambian mucho. — = ese día del año comparado casi no hubo ventas.</span></div>`;
+ const MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+ const oc=v=>v==null?'<td style="text-align:center;color:#9AA1AC">—</td>':`<td style="text-align:center;font-weight:700;background:${v>=100?'#D6F1E3':'#FBE0E0'};color:${v>=100?'#067647':'#B42318'};border:2px solid #fff">${v} %</td>`;
+ h+=`<div class="card"><div class="row"><h2>Historial de objetivos · ${f.anio}</h2><span class="legend"><span><span class="sw" style="background:#D6F1E3"></span>superado</span><span><span class="sw" style="background:#FBE0E0"></span>no superado</span></span></div><div class="scroll"><table><thead><tr><th>Tienda</th>${MS.slice(0,f.mes).map(m=>`<th style="text-align:center">${m}</th>`).join('')}<th style="text-align:center">Cumplidos</th></tr></thead><tbody>`+
+  d.obj.map(o=>`<tr><td style="font-weight:600">${o.t}</td>${o.hist.map(oc).join('')}<td style="text-align:center;background:#EEF1F5;font-size:12px;border:2px solid #fff">en curso<br><b>${o.curso==null?'—':o.curso+' %'}</b></td><td style="text-align:center;font-weight:700">${o.cumplidos} de ${o.meses}</td></tr>`).join('')+`</tbody></table></div><span class="small muted">Cada mes, el objetivo es superar ese mismo mes del mejor de los dos años anteriores. Peral 18 usa Tandem 2 cuando no tiene historia propia.</span></div>`;
+ h+=`<div class="card"><div class="row"><h2>Vendedoras · tienda por tienda</h2><span class="s13 muted">${f.mes_l} hasta el día ${f.dia} · sin importes</span></div><div class="scroll"><table><thead><tr><th>Vendedora</th><th>% ventas de su tienda</th><th style="width:40%"></th></tr></thead><tbody>`;
+ const sin=[];
+ for(const [t,vs] of Object.entries(d.vend)){if(!vs.length){sin.push(t);continue}
+  h+=`<tr><td colspan="3" style="background:#F7F8FA;font-size:12px;font-weight:700;color:#5B6270;letter-spacing:.04em">${t.toUpperCase()}</td></tr>`+vs.map((v,i)=>`<tr><td style="${v.n=='Sin asignar'?'color:#5B6270':'font-weight:600'}">${esc(v.n)}</td><td>${v.pct} %</td><td><div style="height:10px;background:#ECEEF1;border-radius:5px"><div style="width:${v.pct}%;height:100%;border-radius:5px;background:${v.n=='Sin asignar'?'#C9CED6':i==0?'#1D9E75':'#378ADD'}"></div></div></td></tr>`).join('')}
+ if(sin.length)h+=`<tr><td colspan="3" class="muted">${sin.join(' · ')}: todavía sin ventas por vendedora este mes.</td></tr>`;
+ return h+`</tbody></table></div></div>`;
+}
+function renderTienda(d){
+ const f=d.fecha;let h=head(d.tienda.toUpperCase()+' · ACCESO TIENDA',`¿Cómo vamos en ${f.mes_l}?`,`Actualizado con el cierre del ${F(f)} · ${f.generado}`);
+ const bigc=(title,r,anio,sub,note)=>{const c=c26(r),p=r==null?null:r-100;return `<div class="card"><div class="row"><h2>${title}</h2><span class="s13 muted">Mejor año = 100 % · ${f.anio} va de rojo (por debajo) a verde (por encima)</span></div>${r==null?'<span class="muted">Todavía no hay con qué comparar.</span>':`<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch"><div class="big" style="background:${c};color:${txt(c)}"><span style="font-size:14px">${sub} frente al mejor año (${anio})</span><b>${pc(p)}</b><span style="font-size:14px">${note}</span></div><div style="flex:2 1 420px;display:flex;flex-direction:column;gap:12px;justify-content:center">${[[f.anio,r,c,34,1],[`Mejor año (${anio})`,100,'#378ADD',22,0]].map(([l,v,cc,hh,b])=>`<div style="display:flex;align-items:center;gap:12px"><span style="width:130px;font-size:14px;flex:none;${b?'font-weight:700':'color:#3A404B'}">${l}</span><div class="bar" style="height:${hh}px"><div style="width:${Math.min(100,v*0.625)}%;background:${cc}"></div></div><span style="width:60px;text-align:right;font-size:${b?18:14}px;font-weight:${b?700:500};flex:none">${Math.round(v)} %</span></div>`).join('')}</div></div>`}</div>`};
+ h+=bigc(`${f.mes_l[0].toUpperCase()+f.mes_l.slice(1)} · del 1 al ${f.dia}`,d.mes.ratio,d.mes.anio,f.mes_l[0].toUpperCase()+f.mes_l.slice(1),`Llevamos el ${Math.round(d.mes.ratio)} % de lo que se vendió del 1 al ${f.dia} de ${f.mes_l} de ${d.mes.anio}`);
+ const o=d.obj;
+ if(o.pct!=null){const P=o.pct,R=o.ritmo??0,ok=P>=R,col=ok?'#1D9E75':'#E57373',a=2*Math.PI*R/100-Math.PI/2,quedan=f.dias_mes-f.dia,dif=Math.abs(P-R);
+  h+=`<div class="card"><div class="row"><h2>Objetivo del mes</h2><span class="s13 muted">Superar ${f.mes_l} de ${o.anio}, el mejor de los dos últimos años</span></div><div style="display:flex;flex-wrap:wrap;gap:28px;align-items:center">
+  <svg width="180" height="180" viewBox="0 0 180 180" style="flex:none"><circle cx="90" cy="90" r="70" fill="none" stroke="#ECEEF1" stroke-width="22"/><circle cx="90" cy="90" r="70" fill="none" stroke="${col}" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(439.8*Math.min(P,100)/100).toFixed(1)} 439.8" transform="rotate(-90 90 90)"/><line x1="${(90+54*Math.cos(a)).toFixed(1)}" y1="${(90+54*Math.sin(a)).toFixed(1)}" x2="${(90+86*Math.cos(a)).toFixed(1)}" y2="${(90+86*Math.sin(a)).toFixed(1)}" stroke="#1B1E24" stroke-width="4" stroke-linecap="round"/><text x="90" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-size="38" font-weight="700" fill="#1B1E24">${P} %</text><text x="90" y="112" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="#5B6270">del objetivo</text></svg>
+  <div style="flex:1 1 420px;display:flex;flex-direction:column;gap:14px;min-width:0"><div style="display:flex;flex-wrap:wrap;gap:10px"><span class="pill" style="background:${ok?'#E3F4EC':'#FBE4E4'};color:${ok?'#067647':'#B42318'}">${dif} ${dif==1?'punto':'puntos'} ${ok?'por delante del':'por detrás del'} ritmo</span><span class="pill" style="background:#F4F5F7;font-weight:600">Quedan ${quedan} ${quedan==1?'día':'días'}</span></div>
+  <div style="position:relative;height:34px;background:#ECEEF1;border-radius:17px"><div style="width:${Math.min(P,100)}%;height:100%;background:${col};border-radius:17px"></div><div style="position:absolute;left:${Math.min(R,100)}%;top:-8px;bottom:-8px;width:4px;background:#1B1E24;border-radius:2px"></div><span style="position:absolute;left:${Math.min(R,100)}%;top:42px;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap">Ritmo hoy: ${R} %</span><span style="position:absolute;right:12px;top:8px;font-size:13px;font-weight:700;color:#5B6270">Meta 100 %</span></div><div style="height:14px"></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><span class="s13 muted">Días del mes · llevamos ${f.dia} de ${f.dias_mes}</span><div style="display:flex;gap:3px">${Array.from({length:f.dias_mes},(_,i)=>`<div style="flex:1;height:26px;border-radius:4px;background:${i<f.dia?col:'#ECEEF1'};${i==f.dia-1?'outline:2px solid #1B1E24;outline-offset:1px':''}"></div>`).join('')}</div></div>
+  <span class="s13" style="color:#3A404B">La marca negra es lo que llevaba el mejor ${f.mes_l} a día ${f.dia}. El color pasa a verde cuando vamos por delante del ritmo.</span></div></div></div>`}
+ h+=`<div class="card"><div class="row"><h2>Ranking de vendedoras · ${f.mes_l}</h2><span class="s13 muted">% de las ventas de la tienda</span></div>`+
+  (d.vend.length?d.vend.map((v,i)=>`<div style="display:flex;align-items:center;gap:16px"><span style="width:32px;height:32px;border-radius:16px;background:${i==0?'#1B1E24':'#DCDFE4'};color:${i==0?'#fff':'#1B1E24'};display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">${i+1}</span><span style="width:140px;font-weight:600;flex:none;${v.n=='Sin asignar'?'color:#5B6270':''}">${esc(v.n)}</span><div style="flex:1;height:22px;background:#ECEEF1;border-radius:6px"><div style="width:${v.pct}%;height:100%;border-radius:6px;background:${v.n=='Sin asignar'?'#C9CED6':i==0?'#1D9E75':'#378ADD'}"></div></div><span style="width:64px;text-align:right;font-weight:600;flex:none">${v.pct} %</span></div>`).join('')+(d.vend.some(v=>v.n=='Sin asignar')?'<span class="s13 muted" style="padding-top:8px;border-top:1px solid #ECEEF1">«Sin asignar» son las ventas hechas con el usuario genérico del TPV. Recordad vender cada una con su usuario.</span>':''):'<span class="muted">Todavía no hay ventas por vendedora este mes.</span>')+`</div>`;
+ h+=bigc(d.semana.dias<6?`Esta semana · ${d.semana.dias==1?'de momento, solo el lunes':'de lunes a '+['','martes','miércoles','jueves','viernes'][d.semana.dias-1]}`:'Esta semana · lunes a sábado',d.semana.ratio,d.semana.anio,'Esta semana',`Misma semana de ${f.mes_l} de ${d.semana.anio}${d.semana.dias<3?'. Cambiará mucho hasta el sábado.':''}`);
+ return h;
+}
+function render(d){
+ $('#app').innerHTML=`<div class="wrap">${d.rol=='orly'?renderOrly(d):d.rol=='encargada'?renderEnc(d):renderTienda(d)}</div>`;
+ window.scrollTo(0,0);
+}
+(async()=>{let s=null;try{s=JSON.parse(localStorage.getItem('ventas_login'))}catch(e){}
+ if(s){try{await entrar(s.u,s.p,true);return}catch(e){}}login()})();
+</script>
+</body>
+</html>
