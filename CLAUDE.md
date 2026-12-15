@@ -12,3 +12,5 @@ Pasos (los da la tarea programada):
 6. `git add -A && git commit -m "Cierres DD/MM" && git push`
 
 Tiendas: OCM 1, Polo Sur, Tandem 1, Tandem 2, Farina, Peral 18 (en ese orden siempre). Cadena comparable = las 5 primeras.
+
+7. Excel del mes (fuera del repo, lleva importes): `VENTAS_CONFIG=/home/claude/privado/config.json python3 tools/excel.py /home/claude/privado/excel` → subirlo a Google Drive y mandar a la papelera la versión anterior del mismo nombre (solo la que creó este proceso).
