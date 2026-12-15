@@ -87,6 +87,26 @@ function head(eyebrow,title,sub){return `<div class="row" style="align-items:cen
 const F=f=>`${f.dsem} ${f.dia} de ${f.mes_l}`;
 function bars(rows,mx,unit){return rows.map(([y,v,c,h,lab,bold])=>`<div style="display:flex;align-items:center;gap:10px"><span style="width:40px;flex:none;font-size:13px;${bold?'font-weight:700':'color:#3A404B'}">${y}</span><div class="bar" style="height:${h}px"><div style="width:${v==null?0:Math.max(2,v/mx*100).toFixed(1)}%;background:${c};color:${txt(c)};font-size:${bold?14:12}px;font-weight:${bold?700:600}">${lab}</div></div></div>`).join('')}
 
+
+function acumChart(a){
+ const sm=window.innerWidth<700,W=sm?520:1000,H=sm?300:330,L=sm?76:78,R=sm?14:24,T=18,B=34,max=1300000,ndays=(a.anio%4==0?366:365);
+ const x=i=>L+(W-L-R)*i/(ndays-1),y=v=>T+(H-T-B)*(1-v/max);
+ const path=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
+ const MS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+ let g='';
+ [0,300000,600000,900000,1300000].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#ECEEF1" stroke-dasharray="3 4"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5B6270">${v?num(v/1000,0)+' mil €':'0 €'}</text>`);
+ let acc=0;MS.forEach((m,i)=>{const d=new Date(a.anio,i,1),doy=Math.round((d-new Date(a.anio,0,1))/864e5);g+=`<text x="${x(doy+14)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#5B6270">${sm?m[0]:m}</text>`});
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(1200000)}" y2="${y(1200000)}" stroke="#067647" stroke-width="2" stroke-dasharray="8 5"/><text x="${L+8}" y="${y(1200000)-7}" font-size="13" font-weight="700" fill="#067647">1.200.000 €${sm?'':' · límite a llegar'}</text>`;
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(1000000)}" y2="${y(1000000)}" stroke="#D92D20" stroke-width="2" stroke-dasharray="8 5"/><text x="${L+8}" y="${y(1000000)-7}" font-size="13" font-weight="700" fill="#D92D20">1.000.000 €</text>`;
+ g+=`<path d="${path(a.ant)}" fill="none" stroke="#1B1E24" stroke-width="2.2"/><path d="${path(a.act)}" fill="none" stroke="#E0559A" stroke-width="3"/>`;
+ const n=a.act.length-1;g+=`<circle cx="${x(n)}" cy="${y(a.act[n])}" r="5" fill="#E0559A" stroke="#fff" stroke-width="2"/><circle cx="${x(a.ant.length-1)}" cy="${y(a.ant[a.ant.length-1])}" r="4" fill="#1B1E24"/>`;
+ const p=(a.act[n]/a.ant_hoy-1)*100;
+ return `<div class="card"><div><h2>Facturación acumulada durante el año · OCM 1 + Polo Sur + Peral 18</h2><span class="s13 muted">Ventas sin la segunda serie · se actualiza cada día</span></div>
+ <div style="align-self:center;background:#FDEEF5;border:1px solid #F5C2DA;border-radius:10px;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:center"><span class="s13" style="color:#3A404B">Acumulado a ${a.dia} de ${a.mes_l} de ${a.anio}:</span><b style="font-size:22px;color:#C2387E">${eur(a.act[n],0)}</b><span class="s13" style="color:#C2387E;font-weight:700">${pc(p)} vs ${a.anio-1} (${eur(a.ant_hoy,0)})</span></div>
+ <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" font-family="Inter,sans-serif">${g}</svg>
+ <div class="legend" style="justify-content:center"><span><span class="sw" style="background:#1B1E24;border-radius:6px"></span>${a.anio-1}</span><span><span class="sw" style="background:#E0559A;border-radius:6px"></span>${a.anio}</span><span><span class="sw" style="height:0;border-top:2px dashed #D92D20;border-radius:0"></span>1.000.000 €</span><span><span class="sw" style="height:0;border-top:2px dashed #067647;border-radius:0"></span>1.200.000 €</span></div>
+ <span class="small muted">Hasta el 1 de diciembre, según los Excel; desde entonces, con los cierres diarios.${a.sin_desglose?` Del ${a.sin_desglose[0]} al ${a.sin_desglose[1]} algunas tiendas todavía no traían el desglose por serie y se cuenta su venta total.`:''} Peral 18 no existía en ${a.anio-1}: en esa línea ocupa su lugar Tandem 2.</span></div>`;
+}
 function renderOrly(d){
  const f=d.fecha,mx=Math.max(...d.tiles.map(t=>t.v),1);
  let h=head('ACCESO TOTAL · ORLY',`Ventas del ${F(f)} de ${f.anio}`,`Actualizado ${f.generado}`);
@@ -129,7 +149,7 @@ function renderOrly(d){
  const ss=Object.keys(d.series);
  h+=`<div class="card"><h2>Ventas por serie · ${f.mes_l} hasta el día ${f.dia}</h2><span class="s13 muted">Según los correos de cierre</span><div class="grid-s">`+
   ss.map(s=>{const tot=Object.values(d.series[s]).reduce((a,b)=>a+b,0);return `<div class="box"><span style="font-size:15px;font-weight:700">${s}</span>`+Object.entries(d.series[s]).map(([n,v])=>`<div class="serie"><div class="row" style="font-size:14px"><span style="font-weight:600">Serie ${esc(n)}</span><b>${eur(v)}</b></div><div class="row small muted"><span>Día ${f.dia}: ${eur((d.series_dia[s]||{})[n]||0)}</span><span>${tot?Math.round(v/tot*100):0} % de la tienda</span></div></div>`).join('')+`</div>`}).join('')+`</div></div>`;
- h+=['series_anio','sin2','solo2','t2farina','acum','mesames'].map(k=>B[k]||'').join('');
+ h+=['series_anio','sin2','solo2','t2farina'].map(k=>B[k]||'').join('')+(d.acum?acumChart(d.acum):(B.acum||''))+(B.mesames||'');
  return h;
 }
 function renderEnc(d){

@@ -145,6 +145,30 @@ def main():
     av.append(f'Cierres del {D.day:02d}/{M:02d} recibidos: {len(recibidos)} de 6.')
     for a in base.get('avisos_fijos', []): av.append(a)
 
+
+    # acumulado diario sin la segunda serie: OCM 1 + Polo Sur + Peral 18 (en el año anterior, Tandem 2 en lugar de Peral 18)
+    COD2 = {'OCM 1': '23', 'Polo Sur': '51', 'Peral 18': '51', 'Tandem 2': 'E2'}
+    s2x = base.get('serie2_excel', {})
+    sin_split = set()
+    def sin2(s, d):
+        k = d.isoformat(); t = daily.get(s, {}).get(k)
+        if not t: return 0.0
+        if k in s2x.get(s, {}): return t - s2x[s][k]
+        r = detail.get(s, {}).get(k)
+        if r and r.get('series') is not None and r.get('desglose', True) and (r.get('series') or r.get('total', 0) == 0):
+            return t - r['series'].get(COD2[s], 0.0)
+        sin_split.add(k); return t
+    def curva(stores, y, hasta):
+        out, tot, d = [], 0.0, D_(y, 1, 1)
+        while d <= hasta:
+            tot += sum(sin2(x, d) for x in stores); out.append(round(tot)); d += dt.timedelta(days=1)
+        return out
+    c_act = curva(['OCM 1', 'Polo Sur', 'Peral 18'], Y, D)
+    c_ant = curva(['OCM 1', 'Polo Sur', 'Tandem 2'], Y - 1, D_(Y - 1, 12, 31))
+    nsp = sorted(sin_split)
+    acum = dict(act=c_act, ant=c_ant, anio=Y, dia=D.day, mes_l=MESES_L[M - 1],
+                ant_hoy=c_ant[min(len(c_act), len(c_ant)) - 1],
+                sin_desglose=([f'{int(nsp[0][8:])}/{int(nsp[0][5:7])}', f'{int(nsp[-1][8:])}/{int(nsp[-1][5:7])}'] if nsp else None))
     fecha = dict(iso=hoy, dia=D.day, mes=M, anio=Y, dsem=DIAS[D.weekday()], mes_l=MESES_L[M - 1], dias_mes=calendar.monthrange(Y, M)[1],
                  lunes=lun.day, sem_cmp=[f'{(lun - dt.timedelta(days=364 * k)).day}/{(lun - dt.timedelta(days=364 * k)).month}' for k in (1, 2)],
                  generado=dt.datetime.now(ZoneInfo('Europe/Madrid')).strftime('%d/%m/%Y %H:%M'))
@@ -162,7 +186,7 @@ def main():
                 vend=vend_rows, vhist=dict(meses=meses_v, filas=vh_rows),
                 series={s: {k: r2(v) for k, v in sorted(series[s].items(), key=lambda x: -x[1])} for s in S if series[s]},
                 series_dia={s: (det(s) or {}).get('series', {}) for s in S}, con_desglose=con_desglose, avisos=av,
-                bloques=base.get('bloques_excel', {}))
+                bloques=base.get('bloques_excel', {}), acum=acum)
     orly['tabla'].append(dict(t='Cadena (5 tiendas)', tk=sum(tk_mes(s) or 0 for s in CAD), tm=r2(cad['v'] / max(1, sum(tk_mes(s) or 0 for s in CAD))),
                               m1=pct(cad['v'], cad['p1']), m2=pct(cad['v'], cad['p2']), w=r2(wcad[0]), w1=pct(wcad[0], wcad[1]), w2=pct(wcad[0], wcad[2])))
     rel = lambda a, b: None if (a is None or not b) else round(a / b * 100)
