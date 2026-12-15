@@ -1,5 +1,5 @@
-"""Genera el correo diario (HTML) con los cuadros de ventas del día de las 6 tiendas.
-Uso: VENTAS_CONFIG=/ruta/config.json python3 tools/correo.py /home/claude/privado/email.html
+"""Genera el correo diario (HTML, pensado para móvil) con las ventas del día de las 6 tiendas.
+Uso: VENTAS_CONFIG=/ruta/config.json python3 tools/correo.py /home/claude/privado/correo.html
 Escribe el HTML FUERA del repositorio (lleva importes) e imprime el asunto en la primera línea y la ruta en la segunda."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -19,39 +19,47 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     d = descifrar(json.load(open(os.path.join(root, 'data', nombre_archivo(u)))), cfg['claves'][u])
     f = d['fecha']; y1 = f['anio'] - 1
-    font = "font-family:Arial,Helvetica,sans-serif;"
-    celdas = []
+    F = "font-family:Arial,Helvetica,sans-serif;"
+    MES3 = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
+    def pill(x, txt):
+        up = x is not None and x >= 0
+        bg, c = ('#D6F1E3', '#067647') if up else ('#FBE0E0', '#B42318')
+        return f'<span style="display:inline-block;background:{bg};color:{c};font-size:12px;font-weight:bold;padding:3px 8px;border-radius:999px;white-space:nowrap">{txt}</span>'
+    tiles = []
     for t in d['tiles']:
         up = t['mes'] is not None and t['mes'] >= 0
-        bg, bd, col = ('#E3F4EC', '#1D9E75', '#067647') if up else ('#FBE4E4', '#C62828', '#B42318')
+        bd = '#1D9E75' if up else '#C62828'; bg = '#F1FAF4' if up else '#FDF1F1'
         imp = eur(t['v']) if t['recibido'] else 'sin cierre'
-        tk = '—' if t['tk'] is None else f"{t['tk']} ticket{'' if t['tk'] == 1 else 's'}"
-        celdas.append(f'''<td width="33%" valign="top" style="padding:4px">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:{bg};border:1px solid {bd};border-radius:10px"><tr><td style="padding:10px 10px;{font}">
-<div style="font-size:13px;font-weight:bold;color:#3A404B">{t['t']}</div>
-<div style="font-size:18px;font-weight:bold;color:#1B1E24;padding:4px 0;white-space:nowrap">{imp}</div>
-<div style="font-size:12px;color:#5B6270">{tk}</div>
-<div style="font-size:12px;font-weight:bold;color:{col};padding-top:4px">Mes: {pc(t['mes'])} vs {y1}{' (ref.)' if t['ref'] else ''}</div>
-</td></tr></table></td>''')
-    filas = ''.join('<tr>' + ''.join(celdas[i:i + 3]) + '</tr>' for i in range(0, len(celdas), 3))
+        tk = '—' if t['tk'] is None else f"{t['tk']} ticket{'' if t['tk']==1 else 's'}"
+        tiles.append(f'''<td width="50%" valign="top" style="padding:4px"><table width="100%" cellpadding="0" cellspacing="0" style="background:{bg};border-left:5px solid {bd};border-radius:8px"><tr><td style="padding:10px 10px 11px;{F}">
+    <div style="font-size:13px;font-weight:bold;color:#3A404B">{t['t']}</div>
+    <div style="font-size:22px;font-weight:bold;color:#1B1E24;padding:3px 0 1px;white-space:nowrap">{imp}</div>
+    <div style="font-size:12px;color:#5B6270;padding-bottom:6px">{tk}</div>
+    {pill(t['mes'], f"Mes {pc(t['mes'])}{'*' if t['ref'] else ''}")}
+    </td></tr></table></td>''')
+    filas = ''.join('<tr>' + ''.join(tiles[i:i+2]) + '</tr>' for i in range(0, 6, 2))
     k = d['kpi']
-    def vs(a, b):
-        c = lambda x: '#5B6270' if x is None else ('#067647' if x >= 0 else '#B42318')
-        return f'<b style="color:{c(a)}">{pc(a)}</b> vs {y1} · <b style="color:{c(b)}">{pc(b)}</b> vs {y1 - 1}'
-    avisos = ''.join(f'<div style="font-size:13px;color:#5C3A00;padding:2px 0">{a}</div>' for a in d['avisos'])
-    html = f'''<!doctype html><html><body style="margin:0;background:#F4F5F7">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F7"><tr><td align="center" style="padding:20px 10px">
-<table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#FFFFFF;border-radius:12px"><tr><td style="padding:22px 20px;{font}">
-<div style="font-size:12px;font-weight:bold;color:#5B6270;letter-spacing:1px">RESUMEN DE VENTAS DEL DÍA</div>
-<div style="font-size:22px;font-weight:bold;color:#1B1E24;padding:4px 0 2px">{f['dsem'].capitalize()} {f['dia']} de {f['mes_l']} de {f['anio']}</div>
-<div style="font-size:14px;color:#1B1E24;padding-bottom:12px">Total de las 6 tiendas: <b style="font-size:17px">{eur(d['total_dia'])}</b> · {d['tk_dia']} tickets
-<span style="font-size:12px;color:#5B6270">(sin Peral 18: {eur(d['total_dia_sinperal'])})</span></div>
-<table width="100%" cellpadding="0" cellspacing="0">{filas}</table>
-<div style="font-size:12px;color:#5B6270;padding:8px 5px 0"><b style="color:#067647">Verde</b>: el mes va por encima de {y1} · <b style="color:#B42318">rojo</b>: por debajo. Peral 18 se compara con Tandem 2.</div>
-<div style="font-size:13px;color:#1B1E24;padding:14px 5px 0">Mes (1–{f['dia']}) cadena sin Peral 18: {vs(k['mes_p1'], k['mes_p2'])}</div>
-<div style="background:#FFF7E6;border:1px solid #F2D49B;border-radius:10px;padding:10px 14px;margin-top:14px">{avisos}</div>
-<div style="padding:18px 5px 0"><a href="https://cierresimb-cierres.github.io/ventas/" style="background:#1B1E24;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:bold;padding:10px 18px;border-radius:8px;display:inline-block">Abrir el portal</a></div>
-</td></tr></table></td></tr></table></body></html>'''
+    av = ''.join(f'<div style="font-size:13px;color:#5C3A00;padding:3px 0">• {a}</div>' for a in d['avisos'] if not a.startswith('Cierres del'))
+    rec = [a for a in d['avisos'] if a.startswith('Cierres del')]
+    html = f'''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#F4F5F7">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F7"><tr><td align="center" style="padding:12px 8px">
+    <table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border-radius:14px;overflow:hidden">
+    <tr><td style="padding:12px 14px 2px;{F}"><div style="font-size:12px;font-weight:bold;color:#5B6270;letter-spacing:1px">VENTAS DEL {f['dsem'].upper()} {f['dia']} {MES3[f['mes']-1].upper()}</div></td></tr>
+    <tr><td style="padding:6px 8px 2px"><table width="100%" cellpadding="0" cellspacing="0">{filas}</table></td></tr>
+    <tr><td style="padding:4px 14px 0;{F}"><div style="font-size:11px;color:#5B6270">Verde / rojo: cómo va el mes frente a {y1}. *Peral 18 se compara con Tandem 2.</div></td></tr>
+    <tr><td style="padding:14px 12px 0;{F}"><table width="100%" cellpadding="0" cellspacing="0" style="background:#1B1E24;border-radius:10px"><tr><td style="padding:16px;{F}">
+    <div style="font-size:11px;font-weight:bold;color:#AEB4BE;letter-spacing:1px;padding-bottom:6px">TOTAL DEL DÍA · 6 TIENDAS</div>
+    <div style="font-size:28px;font-weight:bold;color:#FFFFFF;line-height:1.1">{eur(d['total_dia'])}</div>
+    <div style="font-size:13px;color:#AEB4BE;padding-top:4px">{d['tk_dia']} tickets · sin Peral 18: {eur(d['total_dia_sinperal'])}</div>
+    </td></tr></table></td></tr>
+    <tr><td style="padding:14px 12px 0;{F}"><table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F7;border-radius:10px"><tr><td style="padding:12px;{F}">
+    <div style="font-size:13px;font-weight:bold;color:#1B1E24;padding-bottom:6px">Cadena · mes del 1 al {f['dia']} <span style="font-weight:normal;color:#5B6270">(sin Peral 18)</span></div>
+    {pill(k['mes_p1'], f"{pc(k['mes_p1'])} vs {y1}")} &nbsp;{pill(k['mes_p2'], f"{pc(k['mes_p2'])} vs {y1-1}")}
+    </td></tr></table></td></tr>
+    {f'<tr><td style="padding:12px 12px 0;{F}"><table width="100%" cellpadding="0" cellspacing="0" style="background:#FFF7E6;border:1px solid #F2D49B;border-radius:10px"><tr><td style="padding:10px 12px;{F}">{av}</td></tr></table></td></tr>' if av else ''}
+    <tr><td style="padding:16px 12px 18px;{F}"><a href="https://cierresimb-cierres.github.io/ventas/" style="display:block;text-align:center;background:#1B1E24;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:bold;padding:13px;border-radius:10px">Abrir el portal</a>
+    <div style="font-size:11px;color:#9AA1AC;text-align:center;padding-top:8px">{rec[0] if rec else ''}</div></td></tr>
+    </table></td></tr></table></body></html>'''
     open(out, 'w').write(html)
     print(f"Resumen de ventas día {f['dia']:02d}/{f['mes']:02d}/{f['anio']}")
     print(out)
