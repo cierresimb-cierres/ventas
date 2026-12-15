@@ -14,3 +14,5 @@ Pasos (los da la tarea programada):
 Tiendas: OCM 1, Polo Sur, Tandem 1, Tandem 2, Farina, Peral 18 (en ese orden siempre). Cadena comparable = las 5 primeras.
 
 7. Excel del mes (fuera del repo, lleva importes): `VENTAS_CONFIG=/home/claude/privado/config.json python3 tools/excel.py /home/claude/privado/excel` → subirlo a Google Drive y mandar a la papelera la versión anterior del mismo nombre (solo la que creó este proceso).
+
+8. Correo diario (cuando el día tiene los 6 cierres, o después de las 2:00, y `correo_enviado` en data/estado.json no es ese día): `VENTAS_CONFIG=... python3 tools/correo.py /home/claude/privado/correo.html` → la 1.ª línea es el asunto. Enviarlo con Gmail send_message a cierresimb@gmail.com (htmlBody = referencia sha256 al archivo), poner `correo_enviado` = el día en data/estado.json, commit y push.

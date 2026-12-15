@@ -188,7 +188,11 @@ def main():
     for u, s in cfg['tiendas'].items(): vistas[u] = tienda(s)
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     keep = {'base.enc', 'estado.json'}
-    json.dump(dict(ultimo_dia=hoy, recibidos=recibidos), open(os.path.join(ROOT, 'data', 'estado.json'), 'w'), ensure_ascii=False)
+    est_p = os.path.join(ROOT, 'data', 'estado.json')
+    prev = json.load(open(est_p)) if os.path.exists(est_p) else {}
+    est = dict(ultimo_dia=hoy, recibidos=recibidos)
+    if prev.get('correo_enviado'): est['correo_enviado'] = prev['correo_enviado']
+    json.dump(est, open(est_p, 'w'), ensure_ascii=False)
     for u, vista in vistas.items():
         fn = nombre_archivo(u); keep.add(fn)
         json.dump(cifrar(vista, cfg['claves'][u]), open(os.path.join(ROOT, 'data', fn), 'w'))
