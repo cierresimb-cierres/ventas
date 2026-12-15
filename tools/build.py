@@ -183,7 +183,7 @@ def main():
                     obj=dict(pct=None if obj[s]['pct'] is None else round(obj[s]['pct']), ritmo=None if obj[s]['ritmo'] is None else round(obj[s]['ritmo']), anio=obj[s]['anio']),
                     vend=vend_pct(s), desglose=s in con_desglose,
                     semana=dict(ratio=None if not bw[0] else round(week[s][0] / bw[0] * 100, 1), anio=bw[1], dias=(D - lun).days + 1))
-    vistas = {'orly': orly, 'encargada': enc}
+    vistas = {cfg.get('usuario_orly', 'orly'): orly, cfg.get('usuario_encargada', 'encargada'): enc}
     for u, s in cfg['tiendas'].items(): vistas[u] = tienda(s)
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     keep = {'base.enc', 'estado.json'}
