@@ -42,7 +42,7 @@ def main():
     html = f'''<!doctype html><html><body style="margin:0;background:#F4F5F7">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F7"><tr><td align="center" style="padding:20px 10px">
 <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#FFFFFF;border-radius:12px"><tr><td style="padding:22px 20px;{font}">
-<div style="font-size:12px;font-weight:bold;color:#5B6270;letter-spacing:1px">VENTAS DEL DÍA</div>
+<div style="font-size:12px;font-weight:bold;color:#5B6270;letter-spacing:1px">RESUMEN DE VENTAS DEL DÍA</div>
 <div style="font-size:22px;font-weight:bold;color:#1B1E24;padding:4px 0 2px">{f['dsem'].capitalize()} {f['dia']} de {f['mes_l']} de {f['anio']}</div>
 <div style="font-size:14px;color:#1B1E24;padding-bottom:12px">Total de las 6 tiendas: <b style="font-size:17px">{eur(d['total_dia'])}</b> · {d['tk_dia']} tickets
 <span style="font-size:12px;color:#5B6270">(sin Peral 18: {eur(d['total_dia_sinperal'])})</span></div>
@@ -53,7 +53,7 @@ def main():
 <div style="padding:18px 5px 0"><a href="https://cierresimb-cierres.github.io/ventas/" style="background:#1B1E24;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:bold;padding:10px 18px;border-radius:8px;display:inline-block">Abrir el portal</a></div>
 </td></tr></table></td></tr></table></body></html>'''
     open(out, 'w').write(html)
-    print(f"Ventas {f['dia']:02d}/{f['mes']:02d} · {eur(d['total_dia'])} · {len([t for t in d['tiles'] if t['recibido']])} de 6 tiendas")
+    print(f"Resumen de ventas día {f['dia']:02d}/{f['mes']:02d}/{f['anio']}")
     print(out)
 
 if __name__ == '__main__': main()
